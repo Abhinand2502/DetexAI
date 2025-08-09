@@ -1,0 +1,40 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block content %}
+<div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f8; min-height: 100vh;">
+    <h2 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">
+        Detection History - {{ user.name }} ({{ user.email }})
+    </h2>
+
+    {% if history %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background-color: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <thead style="background-color: #3498db; color: white;">
+                    <tr>
+                        <th style="padding: 12px; text-align: left;">Uploaded Image</th>
+                        <th style="padding: 12px; text-align: left;">Detected Image</th>
+                        <th style="padding: 12px; text-align: left;">Detected Labels</th>
+                        <th style="padding: 12px; text-align: left;">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">
+                            <img src="{{ record.uploaded_image.url }}" width="120" style="border-radius: 8px;">
+                        </td>
+                        <td style="padding: 10px;">
+                            <img src="{{ record.detected_image.url }}" width="120" style="border-radius: 8px;">
+                        </td>
+                        <td style="padding: 10px;">{{ record.detected_labels }}</td>
+                        <td style="padding: 10px;">{{ record.timestamp }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="text-align: center; color: #7f8c8d;">No detection history found for this user.</p>
+    {% endif %}
+</div>
+{% endblock %}

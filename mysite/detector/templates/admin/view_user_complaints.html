@@ -1,0 +1,104 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block content %}
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background-color: #f0f4f8;
+    }
+
+    h2 {
+        text-align: center;
+        color: #005a9c;
+        margin-bottom: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    th {
+        background-color: #005a9c;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0;
+        vertical-align: top;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    button {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        margin-top: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #218838;
+    }
+
+    p {
+        text-align: center;
+        color: #888;
+    }
+</style>
+
+<h2>Complaints by {{ user.name }}</h2>
+
+{% if complaints %}
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Reply</th>
+                <th>Reply Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+            <tr>
+                <td>{{ complaint.subject }}</td>
+                <td>{{ complaint.message }}</td>
+                <td>{{ complaint.reply|default:"No reply yet" }}</td>
+                <td>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                        <textarea name="reply" placeholder="Type reply">{{ complaint.reply }}</textarea>
+                        <button type="submit">Send</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No complaints from this user.</p>
+{% endif %}
+{% endblock %}

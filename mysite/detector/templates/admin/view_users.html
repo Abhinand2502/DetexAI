@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Users</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #0b3d91;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      padding: 30px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #0b3d91;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #0b3d91;
+    }
+
+    .user-card {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+    }
+
+    .user-card img {
+      width: 100px;
+      height: 100px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin-right: 20px;
+      border: 2px solid #ccc;
+    }
+
+    .user-info {
+      flex-grow: 1;
+    }
+
+    .user-info p {
+      margin: 5px 0;
+    }
+
+    .user-actions a {
+      display: inline-block;
+      margin-right: 10px;
+      background-color: #0b3d91;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: background-color 0.3s ease;
+      font-size: 14px;
+    }
+
+    .user-actions a:hover {
+      background-color: #063074;
+    }
+  </style>
+</head>
+<body>
+  <header style="display: flex; align-items: center; padding: 15px; position: relative; background-color: rgb(34, 34, 200); height: 60px;">
+    <!-- Left side: Home link -->
+    <a href="{% url 'admin_dashboard' %}" 
+       style="color: white; text-decoration: none; font-weight: bold; font-size: 19px; display: flex; align-items: center;">
+        <span style="font-size: 25px; margin-right: 6px;">&#8592;</span> HOME
+    </a>
+
+    <!-- Center: Title -->
+    <h2 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%); color: white; font-size: 23px;">
+        ADMIN PANEL - ALL USERS
+    </h2>
+</header>
+
+  <div class="container">
+    <h2>Registered Users</h2>
+
+    {% for user in users %}
+      <div class="user-card">
+        <img src="{{ user.profile_pic.url }}" alt="User Image">
+        <div class="user-info">
+          <p><strong>{{ user.name }}</strong> ({{ user.email }})</p>
+          <p>Phone: {{ user.phone }}</p>
+          <p>Address: {{ user.address }}</p>
+          <div class="user-actions">
+            <a href="{% url 'view_user_history' user.id %}">View Detection History</a>
+            <a href="{% url 'view_user_complaints' user.id %}">View Complaints</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+</body>
+</html>

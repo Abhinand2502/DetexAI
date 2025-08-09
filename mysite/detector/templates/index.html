@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combined Object Detection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HEADER */
+        header {
+            background: #0056b3;
+            color: white;
+            padding: 15px 30px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h2 {
+            color: #2d3436;
+        }
+
+        form {
+            margin-bottom: 25px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            border: 2px dashed #b2bec3;
+            border-radius: 8px;
+            background: #f9f9f9;
+            cursor: pointer;
+            outline: none;
+        }
+
+        button {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-left: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #0a7dff;
+        }
+
+        /* Landscape layout for images */
+        .image-row {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .image-block {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h4 {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #2d3436;
+        }
+
+        p {
+            color: #636e72;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+<header style="display: flex; align-items: center; padding: 15px; position: relative; background-color: rgb(34, 34, 200); height: 60px;">
+    <!-- Left side: Home link -->
+    <a href="{% url 'custom_home' %}" 
+       style="color: white; text-decoration: none; font-weight: bold; font-size: 19px; display: flex; align-items: center;">
+        <span style="font-size: 25px; margin-right: 6px;">&#8592;</span> HOME
+    </a>
+
+    <!-- Center: Title -->
+    <h2 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%); color: white; font-size: 23px;">
+        DETECTION
+    </h2>
+</header>
+
+
+<div class="container">
+    <h2>Upload Image for Detection</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="image" required>
+        <button type="submit">Detect</button>
+    </form>
+
+    {% if uploaded_image %}
+        <div class="image-row">
+            <div class="image-block">
+                <h3>Uploaded Image</h3>
+                <img src="{{ uploaded_image }}" alt="Uploaded Image">
+            </div>
+            <div class="image-block">
+                <h3>Detection Result</h3>
+                <img src="{{ detected_image }}" alt="Detected Image">
+            </div>
+        </div>
+
+        <h4>Detected Objects:</h4>
+        <p>{{ detected_labels }}</p>
+    {% endif %}
+</div>
+
+<!-- AVIF/WEBP/HEIC → JPEG conversion before upload -->
+<script>
+(async () => {
+  const input = document.querySelector('input[type="file"][name="image"]');
+  if (!input) return;
+
+  input.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (file.type === 'image/jpeg' || file.type === 'image/png') return;
+
+    try {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error('Image decode failed.'));
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const blob = await new Promise((res) =>
+        canvas.toBlob(res, 'image/jpeg', 0.92)
+      );
+
+      if (!blob) throw new Error('Conversion failed.');
+
+      const newName = file.name.replace(/\.[^/.]+$/, '') + '.jpg';
+      const newFile = new File([blob], newName, { type: 'image/jpeg' });
+
+      const dt = new DataTransfer();
+      dt.items.add(newFile);
+      input.files = dt.files;
+
+      URL.revokeObjectURL(url);
+      console.log(`Converted ${file.type} → image/jpeg`);
+    } catch (err) {
+      console.warn('Conversion error:', err);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

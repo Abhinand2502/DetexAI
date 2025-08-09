@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Profile</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #f5f7fa, #c3cfe2);
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #2761cc;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #1e3c72;
+        }
+
+        img {
+            width: 160px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        form {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        form p {
+            margin-bottom: 15px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #1e3c72;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #163360;
+        }
+
+        .message {
+            color: green;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 768px) and (orientation: landscape) {
+            .container {
+                width: 80%;
+                padding: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header style="display: flex; align-items: center; padding: 15px; position: relative; background-color: rgb(34, 34, 200); height: 60px;">
+    <!-- Left side: Home link -->
+    <a href="{% url 'custom_home' %}" 
+       style="color: white; text-decoration: none; font-weight: bold; font-size: 19px; display: flex; align-items: center;">
+        <span style="font-size: 25px; margin-right: 6px;">&#8592;</span> HOME
+    </a>
+
+    <!-- Center: Title -->
+    <h2 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%); color: white; font-size: 23px;">
+        MY_PROFILE
+    </h2>
+</header>
+
+    <div class="container">
+        <h2>PROFILE DETAILS</h2>
+        {% if user.profile_pic %}
+    <img src="{{ user.profile_pic.url }}" alt="Profile Picture">
+{% else %}
+    <img src="{% static 'images/default-profile.png' %}" alt="Default Profile Picture">
+{% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Update</button>
+        </form>
+    </div>
+
+</body>
+</html>

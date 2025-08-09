@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<header style="display: flex; align-items: center; padding: 15px; position: relative; background-color: rgb(34, 34, 200); height: 60px;">
+    <!-- Left side: Home link -->
+    <a href="{% url 'view_users' %}" 
+       style="color: white; text-decoration: none; font-weight: bold; font-size: 19px; display: flex; align-items: center;">
+        <span style="font-size: 25px; margin-right: 6px;">&#8592;</span> BACK
+    </a>
+
+    <!-- Center: Title -->
+    <h2 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%); color: white; font-size: 23px;">
+        ADMIN PANEL
+    </h2>
+</header>
+<body>
+    <hr>
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

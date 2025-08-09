@@ -1,0 +1,25 @@
+<!-- detector/templates/user/user_home.html -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Home</title>
+</head>
+<body>
+    <h1>Welcome, {{ request.user.name }}</h1>
+
+    <p>Email: {{ request.user.email }}</p>
+    <p>Phone: {{ request.user.phone }}</p>
+    <p>Address: {{ request.user.address }}</p>
+
+    {% if request.user.profile_pic %}
+        <img src="{{ request.user.profile_pic.url }}" width="150" height="150" alt="Profile Picture">
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'user_complaint' %}">Post a Complaint</a> |
+    <a href="{% url 'profile' %}">Update Profile</a> |
+    <a href="{% url 'history' %}">Detection History</a> |
+    <a href="{% url 'logout' %}">Logout</a>
+</body>
+</html>
